@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru">
+<body style="font-family:sans-serif;padding:30px;text-align:center">
+
+<h2>Пароль</h2>
+<button onclick="gen()" style="padding:12px 30px;font-size:18px">Сгенерировать</button>
+
+<div id="curr" style="font-family:monospace;font-size:22px;margin:20px 0;word-break:break-all;cursor:pointer" onclick="copy(this)"></div>
+
+<div id="hist" style="margin-top:30px;text-align:left;max-width:500px;margin:auto"></div>
+
+<script>
+let hist = JSON.parse(localStorage.getItem('pwds')||'[]');
+
+function gen(){
+  let c = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
+  let l = Math.floor(Math.random()*13)+8;
+  let p = "";
+  for(let i=0;i<l;i++) p += c[Math.floor(Math.random()*c.length)];
+  
+  document.getElementById('curr').textContent = p;
+  
+  hist.unshift(p);
+  if(hist.length>15) hist.pop();
+  localStorage.setItem('pwds', JSON.stringify(hist));
+  showHist();
+}
+
+function showHist(){
+  let h = document.getElementById('hist');
+  h.innerHTML = "<h3>История:</h3>";
+  hist.forEach(p=>{
+    let d = document.createElement('div');
+    d.style = "background:#f0f0f0;padding:8px;margin:6px 0;border-radius:4px;display:flex;justify-content:space-between;align-items:center;";
+    d.innerHTML = `<span>${p}</span><button onclick="copyText('${p}')" style="padding:4px 10px;background:#4dabf7;color:white;border:none;border-radius:4px;cursor:pointer">копир</button>`;
+    h.appendChild(d);
+  });
+}
+
+function copy(el){
+  let t = el.textContent.trim();
+  if(t) navigator.clipboard.writeText(t).then(()=>el.textContent="Скопировано!").then(()=>setTimeout(()=>el.textContent=hist[0],1200));
+}
+
+function copyText(txt){
+  navigator.clipboard.writeText(txt);
+  alert("Скопировано");
+}
+
+showHist(); 
+</script>
+
+</body>
+</html>
